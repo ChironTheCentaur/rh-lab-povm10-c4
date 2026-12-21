@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Pure-State Informationally Complete 10-Outcome General POVM and 11-Vector Phase Retrieval in C^4
+  description: 'Standalone Lean 4 / Mathlib formalization proving the existence of an explicit strictly
+    positive-definite 10-outcome general POVM on C^4 that is generalized phase-retrievable, pure-state
+    informationally complete (UDP / PSI-complete), quantitatively bi-Lipschitz stable on all Hermitian
+    matrices of rank <= 2 (c_0 = 1 / 36,000,000), and stable on an explicit open Frobenius perturbation
+    ball (r_0 = 1 / 288,000,000), via a kernel-checked exact integer degree-6 Sum-of-Squares certificate
+    (zero native_decide, default heartbeats). Combined with the cited lower bounds m_gen(4) >= 10
+    (Heinosaari-Mazzarella-Wolf 2013) and m_rank1(4) >= 11 (Huang-Kim 2026; Grinko 2026), this proves
+    m_gen(4) = 10 < 11 = m_rank1(4). Also includes a complete kernel-checked formalization of Vinzant''s
+    minimal 11-vector phase-retrievable frame in C^4 (SampTA 2015) with quantitative stability and open
+    perturbation ball.'
+  authors:
+  - Skyler Niedzielski
+  license: Apache-2.0
+  responsible_maintainers:
+  - Skyler Niedzielski
+classification:
+  arxiv:
+  - quant-ph
+  - math.FA
+  msc2020:
+  - 81P15
+  - 42C15
+  - 15B57
+sources:
+- title: 'Ten Outcomes Suffice: Explicit Pure-State Informationally Complete 10-Outcome POVM in C^4'
+  authors:
+  - Skyler Niedzielski
+  type: preprint
+  location: paper/main.tex
+  relationship: formalizes
+  author_endorsement: endorsed
+  note: Constructs the 6-dimensional Gaussian-integer traceless Hermitian subspace V with no nonzero
+    rank-<=2 matrix, the 10-outcome strictly positive-definite POVM E*, and the exact integer degree-6
+    SOS certificate proving pure-state IC, quantitative stability, and open-ball robustness.
+- title: A small frame and a certificate of its injectivity
+  authors:
+  - Cynthia Vinzant
+  type: paper
+  location: Proc. SampTA 2015, pp. 197-200; arXiv:1502.04656
+  relationship: formalizes
+  author_endorsement: n/a
+  note: Formalizes Vinzant''s 11-vector phase-retrievable frame in C^4 with an exact integer degree-6
+    SOS certificate, quantitative stability constant, and open perturbation ball.
+completeness:
+  scope: complete
+  note: Machine-checks the constructive upper bounds m_gen(4) <= 10 (general strictly positive-definite
+    POVM) and m_rank1(4) <= 11 (Vinzant rank-1 frame), quantitative rank-<=2 stability, and open
+    perturbation balls. External lower bounds m_gen(4) >= 10 (Heinosaari-Mazzarella-Wolf 2013) and
+    m_rank1(4) >= 11 (Huang-Kim 2026; Grinko 2026) are cited in paper/main.tex and not formalized here.
+    The POVM is pure-among-pure (UDP / PSI-complete), not pure-among-all (UDA / strictly complete).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - Claude Opus
+    - Gemini
+    framework: Antigravity agentic Lean 4 workflow
+    tool_setup: Human-directed AI proof-engineering workflow using Lean 4.36.0, Mathlib v4.36.0,
+      exact integer Cholesky/SOS certificate synthesis in Python, and kernel-checked `decide`
+      verification with zero `native_decide`.
+    cost:
+      wall_time: not tracked
+      spend_usd: subscription-based
+      hardware: cloud Linux VM
+    prompting_notes: Synthesized a 6-dimensional Gaussian-integer subspace V avoiding rank-<=2
+      Hermitian matrices, certified its 16 degree-3 minors via an exact integer 56x56 SOS Gram
+      matrix G = L L^T + E (E strictly diagonally dominant), constructed the orthogonal complement
+      POVM E*, and verified all proofs in Lean 4.36.0 under default heartbeat limits.
+  spend_usd: subscription-based
+  notes: Directed and maintained by Skyler Niedzielski using AI coding agents. All theorems are
+    verified directly by the Lean 4 kernel and cross-checked by the standalone zero-dependency
+    exact-integer verifier paper/verify_povm10_c4.py.
+fidelity:
+  divergences: None between Palomar.Challenge and Palomar.Solution; all definitions are elementary
+    Mathlib-only matrix and inner-product predicates over Fin 4 -> Complex.
+review:
+  status: self-assessed
+  reviewers:
+  - Skyler Niedzielski
+  notes: Compiled cleanly from scratch under Lean 4.36.0 (Mathlib v4.36.0) with zero warnings,
+    verified by AxiomAudit.lean (31 declarations strictly within {propext, Classical.choice, Quot.sound}),
+    and independently cross-checked by paper/verify_povm10_c4.py (6/6 exact-integer checks).
+alignment:
+  namespace: POVM10C4Challenge
+  statements:
+  - source: Niedzielski (2026), Theorem 1.1 (10-outcome pure-state IC general POVM in C^4)
+    lean: POVM10C4Challenge.exists_strict_pure_state_IC_povm_10_C4
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to POVM10C4.GeneralPOVM10C4.general_povm_10_C4_capstone.
+  - source: Vinzant (2015), 11-vector phase-retrievable frame in C^4
+    lean: POVM10C4Challenge.exists_phase_retrievable_11_vectors_C4
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to POVM10C4.VinzantPhaseRetrievalC4.vinzant_phase_retrieval_C4_capstone.
+acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0).
+related_formalizations: []

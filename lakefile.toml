@@ -1,0 +1,25 @@
+name = "POVM10C4"
+version = "0.1.0"
+defaultTargets = ["POVM10C4"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "POVM10C4"
+roots = ["POVM10C4"]
+globs = ["POVM10C4", "POVM10C4.+"]
+
+[[lean_lib]]
+name = "Palomar"
+
+[[lean_lib]]
+name = "AxiomAudit"
+roots = ["AxiomAudit"]

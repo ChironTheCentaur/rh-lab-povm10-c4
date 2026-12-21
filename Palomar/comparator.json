@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "theorem_names": [
+    "POVM10C4Challenge.exists_strict_pure_state_IC_povm_10_C4",
+    "POVM10C4Challenge.exists_phase_retrievable_11_vectors_C4"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

@@ -1,0 +1,385 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\CP}{\mathbb{CP}}
+\newcommand{\Herm}{\mathrm{Herm}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\F}{\mathrm{F}}
+
+\title{\textbf{Ten Outcomes Suffice: An Explicit, Machine-Verified Pure-State Informationally Complete POVM in $\C^4$}}
+
+\author{Skyler Niedzielski}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve the exact minimum number of outcomes required for a general positive operator-valued measure (POVM) to be pure-state informationally complete (i.e., to uniquely distinguish all pure quantum states among pure states, equivalently generalized phase retrieval) in dimension $d=4$. Combined with the topological lower bound of Heinosaari, Mazzarella, and Wolf ($\ge 10$ outcomes, via $\CP^3 \not\hookrightarrow \R^8$), we prove that the exact minimum is \textbf{10}. In contrast, Huang and Kim (2026) and Grinko (2026) recently proved that any \emph{rank-one} pure-state informationally complete POVM in $\C^4$ requires at least $11$ outcomes (matching Vinzant's 2015 eleven-vector frame). Our result therefore establishes a strict separation between general and rank-one pure-state quantum tomography in $\C^4$ ($10$ vs.\ $11$), the smallest complex dimension in which such a separation can occur.
+
+Our proof is completely constructive and elementary. We exhibit an explicit $6$-dimensional traceless Hermitian subspace $V = \operatorname{span}_{\R}\{H_0,\dots,H_5\} \subset \Herm_0(\C^4)$ with small Gaussian-integer entries in $\{-2,-1,0,1,2\}$ that evades Grinko's common-isotropic-vector $K$-theoretic obstruction, together with $9$ orthogonal traceless Hermitian observables $A_0,\dots,A_8$ yielding a strictly positive-definite $10$-outcome POVM
+\[
+  E_r = \frac{1}{10} I_4 + \frac{1}{150} A_r \quad (r = 0,\dots,8), \qquad
+  E_9 = \frac{1}{10} I_4 - \frac{1}{150}\sum_{r=0}^8 A_r,
+\]
+with $\lambda_{\min}(E_r) > 1/50$ for all $r$. Every nonzero matrix $Q \in V$ is certified to have rank $\ge 3$ by an exact integer degree-$6$ Sum-of-Squares (SOS) identity $v(t)^\top G v(t) = 10^6\bigl(\sum_{r,c}|m_{r,c}(Q(t))|^2 - \|t\|_2^6\bigr)$ with $G = L L^\top + E$, where $E$ is symmetric and strictly diagonally dominant (minimum Gershgorin margin $1{,}356{,}096$). From this certificate we deduce explicit bi-Lipschitz stability on all Hermitian matrices of rank $\le 2$, an explicit open Frobenius perturbation ball of radius $r_0 = 1/(2.88 \times 10^8)$ preserving strict positive definiteness and phase retrievability, and a full machine-checked proof in Lean~4 (standard axioms only, zero \texttt{sorry}, zero \texttt{native\_decide}) accompanied by a $0.7\,\mathrm{s}$ zero-dependency exact-integer Python verifier.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\Herm(\C^d)$ denote the $d^2$-dimensional real Euclidean space of $d\times d$ Hermitian matrices equipped with the Frobenius inner product $\langle A, B \rangle_{\F} = \Tr(AB)$ and norm $\|A\|_{\F} = \sqrt{\Tr(A^2)}$, and let $\Herm_0(\C^d) = \{A \in \Herm(\C^d) : \Tr(A) = 0\}$ denote its $(d^2-1)$-dimensional traceless subspace. A \emph{POVM} (positive operator-valued measure) with $m$ outcomes on $\C^d$ is a tuple $\mathcal{E} = (E_0,\dots,E_{m-1})$ of positive semidefinite matrices $E_r \in \Herm(\C^d)$ satisfying $\sum_{r=0}^{m-1} E_r = I_d$. We say $\mathcal{E}$ is \emph{strictly positive definite} if $E_r \succ 0$ for every $r$.
+
+Given a pure state $|\psi\rangle\langle\psi| = x x^*$ (with $x \in \C^d$, $\|x\|_2 = 1$), the Born measurement probabilities are $p_r(x) = \Tr(E_r x x^*) = x^* E_r x$.
+
+\begin{definition}[Pure-state informational completeness and generalized phase retrieval]
+A POVM $\mathcal{E} = (E_0,\dots,E_{m-1})$ on $\C^d$ is:
+\begin{enumerate}
+  \item \emph{phase-retrievable} on $\C^d$ if for all $x, y \in \C^d$,
+  \[
+    \bigl(\forall r \in \{0,\dots,m-1\},\; x^* E_r x = y^* E_r y\bigr)
+    \implies \exists \theta \in \C,\; |\theta| = 1 \text{ and } y = \theta x;
+  \]
+  \item \emph{pure-state informationally complete (pure-state IC)} if for all unit vectors $x, y \in \C^d$,
+  \[
+    \bigl(\forall r \in \{0,\dots,m-1\},\; \Tr(E_r x x^*) = \Tr(E_r y y^*)\bigr)
+    \implies x x^* = y y^*.
+  \]
+\end{enumerate}
+\end{definition}
+
+Because $\sum_{r=0}^{m-1} x^* E_r x = \|x\|_2^2$, a POVM is phase-retrievable on $\C^d$ if and only if it is pure-state IC, and both properties are equivalent to the algebraic condition that the orthogonal complement
+\[
+  V := \ker(\Phi_{\mathcal{E}}) = \bigl\{ Q \in \Herm(\C^d) : \Tr(E_r Q) = 0 \;\forall r \in \{0,\dots,m-1\} \bigr\}
+\]
+contains no nonzero Hermitian matrix of rank at most $2$ (since $x x^* - y y^*$ ranges over all rank-$\le 2$ Hermitian matrices with nonpositive determinant, and in fact over all rank-$\le 2$ traceless Hermitian matrices when $\|x\|_2 = \|y\|_2$, while $\sum E_r = I_d$ forces $V \subseteq \Herm_0(\C^d)$).
+
+\subsection{Background and the 2026 status in dimension $d = 4$}
+
+Let $m_{\mathrm{rank1}}(d)$ denote the minimum number of outcomes of a \emph{rank-one} pure-state IC POVM on $\C^d$ (equivalently, the minimum number $d_{\C}(d)$ of frame vectors $v_0,\dots,v_{m-1} \in \C^d$ whose intensity map $x \mapsto (|\langle v_r, x\rangle|^2)_{r=0}^{m-1}$ is injective modulo global phase), and let $m_{\mathrm{gen}}(d)$ denote the minimum number of outcomes of a \emph{general} (arbitrary positive semidefinite) pure-state IC POVM on $\C^d$. Clearly $m_{\mathrm{gen}}(d) \le m_{\mathrm{rank1}}(d)$.
+
+For $d = 2$ and $d = 3$, both quantities coincide: $m_{\mathrm{gen}}(2) = m_{\mathrm{rank1}}(2) = 4$ and $m_{\mathrm{gen}}(3) = m_{\mathrm{rank1}}(3) = 8$ \cite{HMW2013,CEHV2015}. In general dimension $d \ge 2$, Conca, Edidin, Hering, and Vinzant \cite{CEHV2015} proved that generic frames of $4d - 4$ vectors are phase-retrievable (giving $m_{\mathrm{rank1}}(d) \le 4d-4$) and that $m_{\mathrm{rank1}}(d) = 4d - 4$ whenever $d = 2^k + 1$. For $d = 4$, however, $4d - 4 = 12$ is \emph{not} sharp: Vinzant \cite{Vinzant2015} constructed an explicit phase-retrievable frame of $11$ vectors in $\C^4$, proving $m_{\mathrm{rank1}}(4) \le 11$.
+
+On the lower-bound side, Heinosaari, Mazzarella, and Wolf \cite{HMW2013} observed that any $m$-outcome pure-state IC POVM induces a smooth embedding $\CP^{d-1} \hookrightarrow \R^{m-1}$ (since $\sum_{r=0}^{m-1} p_r = 1$). By the classic topological non-embedding theorem $\CP^3 \not\hookrightarrow \R^8$ (from Stiefel--Whitney / Pontryagin classes), every general pure-state IC POVM on $\C^4$ satisfies
+\begin{equation}\label{eq:hmw-lb}
+  m_{\mathrm{gen}}(4) \ge 10.
+\end{equation}
+In the corrected third version of \cite{HMW2013}, the best explicit general POVM construction in $d=4$ used $10$ self-adjoint observables, i.e., $11$ POVM outcomes.
+
+In 2026, three developments sharpened the $d=4$ landscape dramatically:
+\begin{enumerate}
+  \item \textbf{Huang and Kim} \cite{HuangKim2026} (July 2026) proved via normal bundles and Pontryagin classes over a projective hyperplane $\CP^2 \subset \CP^3$ that no $10$ vectors in $\C^4$ achieve phase retrieval, establishing
+  \[
+    m_{\mathrm{rank1}}(4) = 11.
+  \]
+  \item \textbf{Han and Liu} \cite{HanLiu2026} (September 2026) synthesized the rank-one and general bounds and explicitly noted that ``the cited bounds leave the minimum number of outcomes of a general pure-state informationally complete POVM in $\C^4$ at either ten or eleven.''
+  \item \textbf{Grinko} \cite{Grinko2026} (September 2026) gave a complex $K$-theoretic obstruction showing that every $6$-dimensional subspace $V \subset \Herm_0(\C^4)$ possessing a \emph{common isotropic vector} (a unit vector $v \in \C^4$ with $v^* Q v = 0$ for all $Q \in V$, which is automatic whenever $V^\perp$ contains a rank-$1$ projector $v v^*$) must contain a nonzero matrix of rank $\le 2$.
+\end{enumerate}
+
+Thus, a $10$-outcome general pure-state IC POVM in $\C^4$ can exist \emph{only} if its $6$-dimensional kernel $V \subset \Herm_0(\C^4)$ has no common isotropic vector—meaning in particular that no rank-$1$ effect can appear in $\operatorname{span}(I_4, E_0,\dots,E_9)$.
+
+\subsection{Main results}
+
+In this paper we construct an explicit $10$-outcome strictly positive-definite POVM $\mathcal{E}^{\star} = (E_0,\dots,E_9)$ on $\C^4$ whose $6$-dimensional kernel $V$ has no common isotropic vector and contains no nonzero matrix of rank $\le 2$.
+
+\begin{theorem}[Main Theorem: Exact minimum $m_{\mathrm{gen}}(4) = 10$]\label{thm:main}
+Let $A_0,\dots,A_8 \in \Herm_0(\C^4)$ be the nine explicit Gaussian-integer traceless Hermitian matrices in Table~\ref{tab:obs}, and define $A_9 := -\sum_{r=0}^8 A_r$ and
+\begin{equation}\label{eq:povm10}
+  E_r := \frac{1}{10} I_4 + \frac{1}{150} A_r \qquad (r = 0,1,\dots,9).
+\end{equation}
+Then:
+\begin{enumerate}
+  \item \textbf{Strict POVM:} $\sum_{r=0}^9 E_r = I_4$, and every effect $E_r$ is strictly positive definite with uniform spectral lower bound $x^* E_r x \ge \frac{1}{50}\|x\|_2^2$ for all $x \in \C^4$ (numerically $\min_{r} \lambda_{\min}(E_r) \approx 0.050202$).
+  \item \textbf{Exact quantitative rank-$\ge 3$ kernel:} Let $V = \operatorname{span}_{\R}\{H_0,\dots,H_5\} \subset \Herm_0(\C^4)$ be the $6$-dimensional subspace spanned by the Gaussian-integer matrices in Table~\ref{tab:ker}. Then $V = \ker(\Phi_{\mathcal{E}^\star})$, $\dim_{\R} V = 6$, and for every $t \in \R^6$ the matrix $Q(t) = \sum_{a=0}^5 t_a H_a \in V$ satisfies
+  \begin{equation}\label{eq:minor-lb}
+    \sum_{r=0}^3 \sum_{c=0}^3 \bigl| m_{r,c}(Q(t)) \bigr|^2
+    \;\ge\; \Bigl(\sum_{a=0}^5 t_a^2\Bigr)^{\!3}
+    \;\ge\; \frac{1}{64{,}000}\,\|Q(t)\|_{\F}^6,
+  \end{equation}
+  where $m_{r,c}(Q)$ denotes the $(r,c)$ $3\times 3$ minor of $Q$. In particular, every nonzero $Q \in V$ has $\rank(Q) \ge 3$.
+  \item \textbf{Quantitative bi-Lipschitz stability:} With $c_0 := 1/36{,}000{,}000$, every Hermitian matrix $Q \in \Herm(\C^4)$ of rank $\le 2$ satisfies
+  \begin{equation}\label{eq:stab}
+    c_0 \,\|Q\|_{\F} \;\le\; \bigl\|\Phi_{\mathcal{E}^\star}(Q)\bigr\|_2
+    := \Biggl(\sum_{r=0}^9 \bigl(\Tr(E_r Q)\bigr)^2\Biggr)^{\!1/2}.
+  \end{equation}
+  In particular, for all $x, y \in \C^4$, $c_0 \|x x^* - y y^*\|_{\F} \le \|(x^* E_r x - y^* E_r y)_{r=0}^9\|_2$.
+  \item \textbf{Phase retrievability and pure-state IC:} $\mathcal{E}^\star$ is phase-retrievable on $\C^4$ and pure-state informationally complete. Together with \eqref{eq:hmw-lb}, this proves
+  \[
+    m_{\mathrm{gen}}(4) = 10 \;<\; 11 = m_{\mathrm{rank1}}(4).
+  \]
+  \item \textbf{Open stability ball:} With $r_0 := c_0 / 8 = 1/288{,}000{,}000$, every $10$-tuple of Hermitian matrices $\mathcal{F} = (F_0,\dots,F_9)$ satisfying $\|F_r - E_r\|_{\F} < r_0$ for all $r \in \{0,\dots,9\}$ remains strictly positive definite, satisfies $(c_0/2)\|Q\|_{\F} \le \|\Phi_{\mathcal{F}}(Q)\|_2$ for all rank-$\le 2$ Hermitian $Q$, and is phase-retrievable on $\C^4$. In particular, every POVM in this ball is strictly positive definite and pure-state IC.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope: pure-among-pure (UDP) vs.\ pure-among-all (UDA)]\label{rem:scope}
+Theorem~\ref{thm:main} settles the minimum number of POVM outcomes needed to distinguish every pure state from every other \emph{pure} state (pure-state IC / generalized phase retrieval, denoted ``PSI-complete'' in \cite{HMW2013} and ``UDP'' in the tomography literature \cite{Carmeli2014}). It does \emph{not} distinguish pure states from all \emph{mixed} states (``strictly complete'' / UDA tomography, where $\ker\Phi_{\mathcal{E}}$ must contain no nonzero traceless Hermitian matrix with a single positive or single negative eigenvalue, i.e., inertia $(1,k)$ or $(k,1)$). Indeed, numerical sampling on $V \setminus \{0\}$ confirms that $\det(Q)$ attains both positive values (signature $(2,2)$) and negative values (signature $(1,3)$ or $(3,1)$), witnessing pure-vs-mixed collisions, whereas $\rank(Q) \le 2$ is rigorously impossible by \eqref{eq:minor-lb}. (By contrast, taking $V$ to be the $5$-dimensional real span of five anticommuting $4\times 4$ Dirac/Pauli matrices gives $\det(Q) = \|t\|_2^4 > 0$ and signature $(2,2)$ everywhere on $V\setminus\{0\}$, yielding $11$-outcome UDA tomography in $\C^4$.)
+\end{remark}
+
+\begin{remark}[Logical division between machine-checked proof and external lower bounds]
+Our Lean~4 formalization (\texttt{GeneralPOVM10C4.lean}) machine-checks all five parts of Theorem~\ref{thm:main}—the constructive upper bound $m_{\mathrm{gen}}(4) \le 10$, strict positive definiteness, the exact SOS certificate \eqref{eq:minor-lb}, quantitative stability \eqref{eq:stab}, and the open perturbation ball—relying solely on Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The matching topological lower bound $m_{\mathrm{gen}}(4) \ge 10$ \cite{HMW2013} and rank-one lower bound $m_{\mathrm{rank1}}(4) \ge 11$ \cite{HuangKim2026,Grinko2026} are cited from the literature. For completeness, we also provide a kernel-checked Lean~4 verification of Vinzant's $11$-vector rank-one construction (\texttt{VinzantPhaseRetrievalC4.lean}) using the same degree-$6$ SOS methodology; see Section~\ref{sec:comparison}.
+\end{remark}
+
+\section{Explicit Construction}
+
+We represent any Hermitian matrix $M \in \Herm(\C^4)$ by its $16$ real coordinates
+\[
+  \bigl(M_{00}, M_{11}, M_{22}, M_{33},\;
+        \Re M_{01}, \Re M_{02}, \Re M_{03}, \Re M_{12}, \Re M_{13}, \Re M_{23},\;
+        \Im M_{01}, \Im M_{02}, \Im M_{03}, \Im M_{12}, \Im M_{13}, \Im M_{23}\bigr),
+\]
+so that $M_{cr} = \overline{M_{rc}}$ for $r < c$. Under this coordinate identification, the Frobenius inner product is $\langle M, N \rangle_{\F} = \sum_{i=0}^3 M_{ii} N_{ii} + 2 \sum_{r < c} (\Re M_{rc} \Re N_{rc} + \Im M_{rc} \Im N_{rc})$.
+
+\subsection{The $6$-dimensional rank-$\ge 3$ traceless kernel $V$}
+
+The six basis matrices $H_0,\dots,H_5 \in \Herm_0(\C^4)$ are given explicitly in Table~\ref{tab:ker}. Every entry is a Gaussian integer with real and imaginary parts in $\{-2,-1,0,1,2\}$.
+
+\begin{table}[ht]
+\centering
+\caption{Explicit Gaussian-integer basis $H_0,\dots,H_5$ of the $6$-dimensional traceless Hermitian kernel $V \subset \Herm_0(\C^4)$, together with squared Frobenius norms $\|H_a\|_{\F}^2$.}
+\label{tab:ker}
+\renewcommand{\arraystretch}{1.15}
+\small
+\begin{align*}
+H_0 &= \begin{pmatrix} -1 & i & 0 & i \\ -i & 1 & -1-i & 0 \\ 0 & -1+i & -1 & 1 \\ -i & 0 & 1 & 1 \end{pmatrix}, &
+H_1 &= \begin{pmatrix} -1 & 0 & 0 & -2i \\ 0 & 2 & 0 & -1+i \\ 0 & 0 & -1 & 0 \\ 2i & -1-i & 0 & 0 \end{pmatrix}, \\
+H_2 &= \begin{pmatrix} 1 & i & 0 & 1 \\ -i & 1 & -i & 1+i \\ 0 & i & -1 & -1-i \\ 1 & 1-i & -1+i & -1 \end{pmatrix}, &
+H_3 &= \begin{pmatrix} 1 & -1+i & -1 & -1 \\ -1-i & 1 & -1+i & 1 \\ -1 & -1-i & 0 & -1 \\ -1 & 1 & -1 & -2 \end{pmatrix}, \\
+H_4 &= \begin{pmatrix} 0 & -1 & 0 & 1 \\ -1 & 1 & -i & -2i \\ 0 & i & 0 & i \\ 1 & 2i & -i & -1 \end{pmatrix}, &
+H_5 &= \begin{pmatrix} -1 & -1 & 0 & -i \\ -1 & 1 & 2 & 1-i \\ 0 & 2 & -1 & -1+i \\ i & 1+i & -1-i & 1 \end{pmatrix}.
+\end{align*}
+$\|H_0\|_{\F}^2 = 14,\; \|H_1\|_{\F}^2 = 18,\; \|H_2\|_{\F}^2 = 18,\; \|H_3\|_{\F}^2 = 22,\; \|H_4\|_{\F}^2 = 18,\; \|H_5\|_{\F}^2 = 24$.
+\end{table}
+
+\subsection{The $9$ orthogonal traceless observables and $10$-outcome POVM}
+
+Taking an LLL-reduced integer basis of the orthogonal complement of $V$ inside $\Herm_0(\C^4)$ yields the nine traceless Hermitian matrices $A_0,\dots,A_8$ in Table~\ref{tab:obs}, together with $A_9 = -\sum_{r=0}^8 A_r$. Notice in particular the remarkably simple observable $A_4 = i|0\rangle\langle 2| - i|2\rangle\langle 0|$ (orthogonal to $V$ because $\Im(H_a)_{02} = 0$ for all $a = 0,\dots,5$).
+
+\begin{table}[ht]
+\centering
+\caption{Explicit Gaussian-integer traceless Hermitian observables $A_0,\dots,A_8$ spanning $W = V^\perp \cap \Herm_0(\C^4)$, and $A_9 = -\sum_{r=0}^8 A_r$, together with the minimum and maximum eigenvalues of $E_r = \frac{1}{10} I_4 + \frac{1}{150} A_r$.}
+\label{tab:obs}
+\renewcommand{\arraystretch}{1.1}
+\footnotesize
+\begin{align*}
+A_0 &= \begin{pmatrix} 2 & -2i & -1 & -2 \\ 2i & 0 & -2i & 0 \\ -1 & 2i & -2 & 0 \\ -2 & 0 & 0 & 0 \end{pmatrix}, &
+A_1 &= \begin{pmatrix} 3 & -2+2i & 1 & -2i \\ -2-2i & -3 & 0 & 0 \\ 1 & 0 & -1 & 2 \\ 2i & 0 & 2 & 1 \end{pmatrix}, \\
+A_2 &= \begin{pmatrix} 0 & 2 & -2 & -2i \\ 2 & 0 & 0 & 2-2i \\ -2 & 0 & 0 & 2-2i \\ 2i & 2+2i & 2+2i & 0 \end{pmatrix}, &
+A_3 &= \begin{pmatrix} 0 & 2+2i & 1 & -2i \\ 2-2i & -2 & -2 & -2i \\ 1 & -2 & 0 & -2 \\ 2i & 2i & -2 & 2 \end{pmatrix}, \\
+A_4 &= \begin{pmatrix} 0 & 0 & i & 0 \\ 0 & 0 & 0 & 0 \\ -i & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \end{pmatrix}, &
+A_5 &= \begin{pmatrix} -1 & 0 & -1 & 2+2i \\ 0 & 1 & 2i & -2 \\ -1 & -2i & -1 & -2 \\ 2-2i & -2 & -2 & 1 \end{pmatrix}, \\
+A_6 &= \begin{pmatrix} 2 & 0 & 2 & -2+2i \\ 0 & 2 & 2 & -2 \\ 2 & 2 & -2 & 0 \\ -2-2i & -2 & 0 & -2 \end{pmatrix}, &
+A_7 &= \begin{pmatrix} -1 & -2i & 1 & 2 \\ 2i & 1 & -2+2i & 2 \\ 1 & -2-2i & -1 & 0 \\ 2 & 2 & 0 & 1 \end{pmatrix}, \\
+A_8 &= \begin{pmatrix} -2 & -2 & 1 & 0 \\ -2 & 0 & 0 & 0 \\ 1 & 0 & 2 & -2i \\ 0 & 0 & 2i & 0 \end{pmatrix}, &
+A_9 &= \begin{pmatrix} -3 & 0 & -2-i & 2i \\ 0 & 1 & 2-2i & 4i \\ -2+i & 2+2i & 5 & 4i \\ -2i & -4i & -4i & -3 \end{pmatrix}.
+\end{align*}
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+$r$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ \\
+\midrule
+$\lambda_{\min}(E_r)$ & $0.07833$ & $0.07109$ & $0.06856$ & $0.06680$ & $0.09333$ & $0.07485$ & $0.06791$ & $0.07485$ & $0.07727$ & $0.05020$ \\
+$\lambda_{\max}(E_r)$ & $0.12966$ & $0.13507$ & $0.13144$ & $0.13320$ & $0.10667$ & $0.13181$ & $0.13209$ & $0.13181$ & $0.12273$ & $0.15922$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+The proof separates cleanly into four elementary, completely algebraic parts.
+
+\subsection{Orthogonal decomposition and strict positive definiteness}
+
+\begin{lemma}[Orthogonal splitting of $\Herm(\C^4)$]\label{lem:decomp}
+Let $W_6 := (\langle H_a, H_b \rangle_{\F})_{a,b=0}^5$ and $W_9 := (\langle A_i, A_j \rangle_{\F})_{i,j=0}^8$ be the integer Gram matrices of $V$ and $W = \operatorname{span}_{\R}\{A_0,\dots,A_8\}$. Then:
+\begin{enumerate}
+  \item $\Tr(H_a) = 0$ and $\Tr(A_i) = 0$ for all $a \in \{0,\dots,5\}$, $i \in \{0,\dots,8\}$.
+  \item $\langle H_a, A_i \rangle_{\F} = 0$ for all $a, i$.
+  \item $\det(W_6) = 25{,}610{,}944 > 0$ and $\det(W_9) = 6{,}713{,}755{,}303{,}936 > 0$. More concretely, there exist explicit symmetric integer matrices $C_6 \in \Z^{6\times 6}$ and $C_9 \in \Z^{9\times 9}$ satisfying
+  \[
+    C_6 W_6 = 1{,}600{,}684\, I_6, \qquad C_9 W_9 = 6{,}402{,}736\, I_9.
+  \]
+\end{enumerate}
+Consequently, $\Herm(\C^4) = \R I_4 \oplus W \oplus V$ is an orthogonal direct sum of dimensions $1 + 9 + 6 = 16$, and every $Q \in \Herm(\C^4)$ decomposes uniquely as $Q = Q_{\mathrm{ker}} + Q_{\perp}$ with $Q_{\mathrm{ker}} \in V$, $Q_{\perp} \in \R I_4 \oplus W$, and
+\begin{equation}\label{eq:perp-bound}
+  \|Q_{\perp}\|_{\F} \;\le\; 107\,\bigl\|\Phi_{\mathcal{E}^\star}(Q)\bigr\|_2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Items (1)--(3) are finite exact integer matrix identities verified by direct arithmetic (and by kernel reduction in Lean~4). Since $1 + 9 + 6 = 16 = \dim_{\R} \Herm(\C^4)$ and the three subspaces are pairwise Frobenius-orthogonal, $\Herm(\C^4) = \R I_4 \oplus W \oplus V$. For any $Q \in \Herm(\C^4)$, let $m_r := \Tr(E_r Q)$ ($r = 0,\dots,9$). Then $\Tr(Q) = \sum_{r=0}^9 m_r$ and $\Tr(A_i Q) = 150 m_i - 15 \sum_{r=0}^9 m_r$ for $i = 0,\dots,8$. Since $Q_\perp = \frac{\Tr(Q)}{4} I_4 + \sum_{i,j=0}^8 (W_9^{-1})_{ij} \Tr(A_j Q) A_i$, orthogonality yields
+\[
+  \|Q_\perp\|_{\F}^2 = \frac{1}{4}\Bigl(\sum_{r=0}^9 m_r\Bigr)^2
+  + \frac{1}{6{,}402{,}736} \sum_{i,j=0}^8 (C_9)_{ij} \Tr(A_i Q) \Tr(A_j Q).
+\]
+Explicit integer Gershgorin / Frobenius bounds on $C_9$ (verified in \texttt{GeneralPOVM10C4.lean}) give $\|Q_\perp\|_{\F}^2 \le 107^2 \sum_{r=0}^9 m_r^2$, establishing \eqref{eq:perp-bound}.
+\end{proof}
+
+\begin{lemma}[Strict positive definiteness]\label{lem:spd}
+For every $r \in \{0,\dots,9\}$ and every $x \in \C^4$, $x^* E_r x \ge \frac{1}{50}\|x\|_2^2$. Moreover, $\sum_{r=0}^9 E_r = I_4$.
+\end{lemma}
+
+\begin{proof}
+Completeness $\sum_{r=0}^9 E_r = \frac{10}{10} I_4 + \frac{1}{150}\bigl(\sum_{r=0}^8 A_r + A_9\bigr) = I_4$ holds by definition of $A_9$. For strict positive definiteness with spectral margin $\ge 1/50$, observe that
+\[
+  150 E_r - 3 I_4 = 12 I_4 + A_r \qquad (r = 0,\dots,9).
+\]
+Direct exact rational Gaussian elimination (or explicit rational $LDL^*$ factorization, as formalized in Lean~4) verifies that all four leading principal minors of $12 I_4 + A_r$ are strictly positive for every $r \in \{0,\dots,9\}$, with minimum determinant $\det(12 I_4 + A_9) = 11{,}768 > 0$. By Sylvester's criterion, $12 I_4 + A_r \succ 0$, hence $E_r \succ \frac{3}{150} I_4 = \frac{1}{50} I_4$. (In fact, $\max_{0\le r\le 9} \lambda_{\max}(-A_r) \approx 7.4697$, so $E_r(\lambda) = \frac{1}{10} I_4 + \lambda A_r$ remains strictly positive definite for all $0 < \lambda < 0.013387$.)
+\end{proof}
+
+\subsection{Exact degree-$6$ Sum-of-Squares rank-$\ge 3$ certificate}
+
+For $t = (t_0,\dots,t_5) \in \R^6$, define $Q(t) := \sum_{a=0}^5 t_a H_a \in V$, and consider the homogeneous degree-$6$ real polynomial
+\[
+  P(t) := \sum_{r=0}^3 \sum_{c=0}^3 \bigl|m_{r,c}(Q(t))\bigr|^2,
+\]
+where $m_{r,c}(Q)$ is the determinant of the $3\times 3$ submatrix of $Q$ obtained by deleting row $r$ and column $c$. A Hermitian matrix $Q$ has $\rank(Q) \le 2$ if and only if $P(Q) = 0$.
+
+Let $v(t) \in \R^{56}$ be the vector of all $\binom{6+3-1}{3} = 56$ degree-$3$ monomials in $(t_0,\dots,t_5)$ in ascending lexicographic order. We certify $P(t) \ge \|t\|_2^6$ by exhibiting two explicit $56\times 56$ integer matrices $L$ (lower-triangular) and $E$ (symmetric), stored in \texttt{GeneralPOVM10C4.lean} and in the $27\,\mathrm{KB}$ companion file \texttt{povm10\_c4\_cert.json}, such that $G := L L^\top + E$ satisfies:
+\begin{enumerate}
+  \item \textbf{Strict diagonal dominance of $E$:} $E_{ij} = E_{ji}$ and
+  \[
+    E_{ii} - \sum_{j \ne i} |E_{ij}| \;\ge\; 1{,}356{,}096 \;>\; 0 \qquad \forall i \in \{0,\dots,55\}.
+  \]
+  Consequently, $E$ is positive definite (numerically $\lambda_{\min}(E) \approx 1.634 \times 10^6$), and
+  \[
+    v(t)^\top G v(t) = \|L^\top v(t)\|_2^2 + v(t)^\top E v(t) \ge 0 \qquad \forall t \in \R^6.
+  \]
+  \item \textbf{Exact polynomial identity across all $462$ monomials:} Expanding $v(t)^\top G v(t)$ and collecting coefficients of all $\binom{6+6-1}{6} = 462$ degree-$6$ monomials $t^\alpha$ ($|\alpha| = 6$) matches
+  \begin{equation}\label{eq:sos-id}
+    v(t)^\top G v(t) \;=\; 10^6 \Biggl( P(t) - \Bigl(\sum_{a=0}^5 t_a^2\Bigr)^{\!3} \Biggr)
+  \end{equation}
+  identically as elements of $\Z[t_0,\dots,t_5]$.
+\end{enumerate}
+
+Dividing \eqref{eq:sos-id} by $10^6$ immediately gives $P(t) \ge (\sum_{a=0}^5 t_a^2)^3$. Moreover, the largest eigenvalue of $W_6$ satisfies $\lambda_{\max}(W_6) \approx 30.3705 \le 40$ (certified elementarily in Lean~4 by Cauchy--Schwarz / integer Gram majorization $\|Q(t)\|_{\F}^2 \le 40 \sum_{a=0}^5 t_a^2$), so
+\[
+  P(t) \;\ge\; \Bigl(\sum_{a=0}^5 t_a^2\Bigr)^{\!3} \;\ge\; \frac{1}{40^3}\,\|Q(t)\|_{\F}^6 = \frac{1}{64{,}000}\,\|Q(t)\|_{\F}^6,
+\]
+proving \eqref{eq:minor-lb}. (Adversarial BFGS minimization over $S^5$ with $200$ random restarts finds $\min_{\|t\|_2 = 1} P(t) \approx 2.681423$ and $\min_{Q \in V\setminus\{0\}} \sigma_3(Q)/\|Q\|_{\F} \approx 0.067881$, confirming a wide comfort margin above the certified bound $1.0$.)
+
+\subsection{Evasion and sharpness of Grinko's common-isotropic-vector obstruction}
+
+By Grinko \cite{Grinko2026}, every $6$-dimensional real subspace $V \subset \Herm_0(\C^4)$ admitting a common isotropic vector (a nonzero $v \in \C^4$ with $v^* H v = 0$ for all $H \in V$) contains a nonzero matrix of rank $\le 2$, because otherwise the induced odd map on $S^5$ would carry a $K^1$-class that is simultaneously nonzero by antipodal symmetry and trivialized by the isotropic vector. Since \eqref{eq:minor-lb} proves that our $6$-dimensional subspace $V = \operatorname{span}_{\R}\{H_0,\dots,H_5\}$ contains no nonzero matrix of rank $\le 2$, Theorem~\ref{thm:main} shows in particular that \emph{the common-isotropic-vector hypothesis in Grinko's theorem is sharp and cannot be removed}. Independently, $200$-restart BFGS minimization over the unit sphere $S^7 \subset \C^4$ confirms
+\[
+  \min_{\|v\|_2 = 1} \sum_{a=0}^5 (v^* H_a v)^2 \;\approx\; 0.639555 \;>\; 0,
+\]
+quantifying how strongly $V$ avoids the common-isotropic-vector locus.
+
+\subsection{Bi-Lipschitz stability and open perturbation ball}
+
+To deduce \eqref{eq:stab}, let $Q \in \Herm(\C^4)$ satisfy $\rank(Q) \le 2$ (so $P(Q) = 0$), and write $Q = Q_{\mathrm{ker}} + Q_\perp$ via Lemma~\ref{lem:decomp}, with $\|Q_\perp\|_{\F} \le 107 \|\Phi_{\mathcal{E}^\star}(Q)\|_2$.
+\begin{itemize}
+  \item If $\|Q_\perp\|_{\F} \ge \frac{1}{2}\|Q\|_{\F}$, then $\|\Phi_{\mathcal{E}^\star}(Q)\|_2 \ge \frac{1}{214}\|Q\|_{\F} \ge c_0 \|Q\|_{\F}$.
+  \item If $\|Q_\perp\|_{\F} < \frac{1}{2}\|Q\|_{\F}$, then $\frac{1}{2}\|Q\|_{\F} \le \|Q_{\mathrm{ker}}\|_{\F} \le \frac{3}{2}\|Q\|_{\F}$. Expanding each $3\times 3$ minor $m_{r,c}(Q_{\mathrm{ker}}) = m_{r,c}(Q_{\mathrm{ker}}) - m_{r,c}(Q)$ as a trilinear difference yields the elementary Lipschitz bound $P(Q_{\mathrm{ker}}) \le 26{,}896 \|Q\|_{\F}^4 \|Q_\perp\|_{\F}^2$. Combining this with \eqref{eq:minor-lb} gives
+  \[
+    \frac{1}{64{,}000} \Bigl(\frac{\|Q\|_{\F}}{2}\Bigr)^6 \;\le\; P(Q_{\mathrm{ker}}) \;\le\; 26{,}896 \|Q\|_{\F}^4 \|Q_\perp\|_{\F}^2,
+  \]
+  hence $\|Q_\perp\|_{\F} \ge \frac{1}{336{,}000}\|Q\|_{\F}$ and
+  \[
+    \|\Phi_{\mathcal{E}^\star}(Q)\|_2 \;\ge\; \frac{1}{107\cdot 336{,}000}\|Q\|_{\F} \;>\; \frac{1}{36{,}000{,}000}\|Q\|_{\F} = c_0\|Q\|_{\F}.
+  \]
+\end{itemize}
+Taking $Q = x x^* - y y^*$ (which is Hermitian of rank $\le 2$) proves phase retrievability and pure-state IC. Finally, for any Hermitian $10$-tuple $\mathcal{F} = (F_0,\dots,F_9)$ with $\|F_r - E_r\|_{\F} < r_0 = c_0 / 8$:
+\begin{enumerate}
+  \item $|x^*(F_r - E_r)x| \le \|F_r - E_r\|_{\F}\|x\|_2^2 < r_0 \|x\|_2^2 < \frac{1}{100}\|x\|_2^2$, so $x^* F_r x > \frac{1}{100}\|x\|_2^2 > 0$;
+  \item $\|\Phi_{\mathcal{F}}(Q) - \Phi_{\mathcal{E}^\star}(Q)\|_2 \le \sqrt{10}\,r_0 \|Q\|_{\F} < \frac{c_0}{2}\|Q\|_{\F}$, whence $\|\Phi_{\mathcal{F}}(Q)\|_2 \ge \frac{c_0}{2}\|Q\|_{\F}$ for every rank-$\le 2$ Hermitian $Q$, proving phase retrievability of $\mathcal{F}$.
+\end{enumerate}
+
+\section{Comparison with Vinzant's 11-Vector Rank-One Construction}\label{sec:comparison}
+
+To benchmark our $10$-outcome general POVM against the minimal rank-one case in $\C^4$, we also formalized Vinzant's $11$-vector phase-retrievable frame \cite{Vinzant2015} using the same exact degree-$6$ integer SOS methodology in \texttt{VinzantPhaseRetrievalC4.lean} (kernel-checked in Lean~4, standard axioms only, zero \texttt{sorry}). Table~\ref{tab:compare} summarizes the mathematical and numerical conditioning comparison from independent $200$-restart BFGS adversarial audits.
+
+\begin{table}[ht]
+\centering
+\caption{Comparison between Vinzant's minimal $11$-vector rank-one frame and our minimal $10$-outcome general POVM $\mathcal{E}^\star$ in $\C^4$ (both formally verified in Lean~4).}
+\label{tab:compare}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Property & Vinzant (2015), Rank-1 & This work ($\mathcal{E}^\star$), General POVM \\
+\midrule
+Number of outcomes $m$ & $11$ (minimal rank-1 \cite{HuangKim2026}) & \textbf{10} (minimal general \cite{HMW2013}) \\
+Kernel dimension $\dim_{\R} V$ & $5$ & $6$ \\
+Effect rank & $1$ & $4$ (strictly PD, $\lambda_{\min} \ge 0.0502$) \\
+$\min_{Q \in V\setminus\{0\}} \sigma_3(Q)/\|Q\|_{\F}$ & $9.00 \times 10^{-4}$ & $\mathbf{6.79 \times 10^{-2}}$ ($75\times$ larger) \\
+BFGS $\min_{x,y} \|\Phi(xx^*-yy^*)\|_2 / \|xx^*-yy^*\|_{\F}$ & $1.10 \times 10^{-3}$ & $\mathbf{1.48 \times 10^{-3}}$ \\
+Certified stability constant $c_0$ & $1 / 2.7 \times 10^{11}$ & $1 / 3.6 \times 10^7$ \\
+Lean~4 module & \texttt{VinzantPhaseRetrievalC4.lean} & \texttt{GeneralPOVM10C4.lean} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Remarkably, despite having one fewer outcome and a higher-dimensional kernel ($\dim V = 6$ vs.\ $5$), $\mathcal{E}^\star$ exhibits a $75\times$ larger normalized third singular value on its kernel and a stronger empirical bi-Lipschitz secant constant than Vinzant's $11$-vector construction.
+
+\section{Machine Verification and Reproducibility}
+
+All claims of Theorem~\ref{thm:main} are independently verified at two layers:
+\begin{enumerate}
+  \item \textbf{Lean~4 formal proof:} \texttt{POVM10C4/GeneralPOVM10C4.lean} (also archived in \texttt{atlas-lean} PR~\#931) ($10{,}614$ lines, SHA-256 \texttt{df96d9b7a921f5014eddab64da29dba990c2f6046d3a16c13c8315b23a71f0cf}), with capstone theorem \texttt{general\_povm\_10\_C4\_capstone}. Running \texttt{\#print axioms} confirms dependence exclusively on \texttt{[propext, Classical.choice, Quot.sound]}—zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}. The companion rank-one formalization \texttt{POVM10C4/VinzantPhaseRetrievalC4.lean} ($3{,}671$ lines, SHA-256 \texttt{0d142c171599c4caf9d6544831774f78adad555a63aaf9af1d8706775041bcb1}) likewise depends only on the three standard axioms.
+  \item \textbf{Standalone zero-dependency exact-integer verifier:} The companion script \texttt{verify\_povm10\_c4.py} and $27\,\mathrm{KB}$ certificate file \texttt{povm10\_c4\_cert.json} use exclusively Python's standard library (\texttt{int} and \texttt{fractions.Fraction}, zero floating-point operations) to recompute all $16$ symbolic $3\times 3$ minors from $H_0,\dots,H_5$, check orthogonality, Gram determinants, Sylvester minors of $150 E_r - 3 I_4$, diagonal dominance of $E$, and all $462$ degree-$6$ monomial coefficients of \eqref{eq:sos-id} in $0.71\,\mathrm{s}$ on a standard CPU.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{CEHV2015}
+A.~Conca, D.~Edidin, M.~Hering, and C.~Vinzant,
+\emph{An algebraic characterization of injectivity in phase retrieval},
+Appl.\ Comput.\ Harmon.\ Anal.\ \textbf{38} (2015), 346--356.
+
+\bibitem{Carmeli2014}
+C.~Carmeli, T.~Heinosaari, J.~Schultz, and A.~Toigo,
+\emph{Tasks and premises in quantum state determination},
+J.\ Phys.\ A: Math.\ Theor.\ \textbf{47} (2014), 075302.
+
+\bibitem{Grinko2026}
+D.~Grinko,
+\emph{Pauli problem in dimension 4},
+Hexagon preprint \texttt{hexagon:2609.00126v1} (September 2026),
+\url{https://hexagonmath.org/2609.00126v1}.
+
+\bibitem{HanLiu2026}
+D.~Han and K.~Liu,
+\emph{Frame phase retrievability and state distinguishability of quantum channels},
+arXiv:\texttt{2608.30006v2} [quant-ph] (September 2026).
+
+\bibitem{HMW2013}
+T.~Heinosaari, L.~Mazzarella, and M.~M.~Wolf,
+\emph{Quantum tomography under prior information},
+Commun.\ Math.\ Phys.\ \textbf{318} (2013), 355--374;
+corrected version arXiv:\texttt{1109.5478v3} (2018).
+
+\bibitem{HuangKim2026}
+M.~Huang and J.~Kim,
+\emph{Phase retrieval in $\C^4$ requires exactly eleven measurements},
+arXiv:\texttt{2607.27719v3} [quant-ph] (July--August 2026).
+
+\bibitem{Vinzant2015}
+C.~Vinzant,
+\emph{A small frame and a certificate of its injectivity},
+Proc.\ Int.\ Conf.\ Sampling Theory and Applications (SampTA 2015), 197--200;
+arXiv:\texttt{1502.04656}.
+\end{thebibliography}
+
+\end{document}
