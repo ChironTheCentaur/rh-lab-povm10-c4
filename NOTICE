@@ -1,8 +1,8 @@
 POVM10C4 (standalone package)
 Copyright 2026 Skyler Niedzielski (GitHub: ChironTheCentaur)
 
-All original work in this package (POVM10C4/, POVM10C4.lean, AxiomAudit.lean, AUDIT.txt,
-check.py, MANIFEST.sha256, paper/) is licensed under the Apache License, Version 2.0 (see LICENSE).
+All original work in this package (POVM10C4/, POVM10C4.lean, Palomar/, AxiomAudit.lean,
+AUDIT.txt, check.py, MANIFEST.sha256, paper/) is licensed under the Apache License, Version 2.0 (see LICENSE).
 
 The comparison formalization in POVM10C4/VinzantPhaseRetrievalC4.lean verifies the 11-vector
 phase-retrievable frame of Cynthia Vinzant (SampTA 2015, arXiv:1502.04656).

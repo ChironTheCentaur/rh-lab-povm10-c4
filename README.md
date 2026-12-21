@@ -68,7 +68,8 @@ This repository includes a complete [Palomar Registry](https://github.com/Paloma
 
 ## Repository Layout
 
-- `POVM10C4/GeneralPOVM10C4.lean` — 10-outcome general POVM construction, exact SOS proof, stability, and open ball (`10,614` lines).
+- `POVM10C4/GeneralPOVM10C4Cert.lean` — 10-outcome POVM definitions, effects, orthogonal complement, and `56 × 56` Gram/Cholesky/diagonal-dominance tables (`7,943` lines).
+- `POVM10C4/GeneralPOVM10C4.lean` — 462-monomial bucket SOS proof, 56-dim minor certificate, quantitative stability, open ball, and capstone (`2,706` lines).
 - `POVM10C4/VinzantPhaseRetrievalC4.lean` — Vinzant's 11-vector rank-one frame with exact SOS proof (`3,671` lines).
 - `POVM10C4.lean` — Root library import.
 - `Palomar/` — Palomar Registry scaffold (`Challenge.lean`, `Solution.lean`, `comparator.json`, `formalization.yaml`).
