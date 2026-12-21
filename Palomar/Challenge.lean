@@ -23,11 +23,15 @@ public import Mathlib
 Self-contained Mathlib-only definitions and challenge statements for:
 1. `POVM10C4Challenge.exists_strict_pure_state_IC_povm_10_C4`: existence of a strictly
    positive-definite 10-outcome POVM on `ℂ⁴` that is generalized phase-retrievable, pure-state
-   informationally complete, quantitatively bi-Lipschitz stable on all Hermitian matrices of
-   rank ≤ 2 (vanishing `3 × 3` minors), and stable on an open Frobenius perturbation ball.
+   informationally complete, satisfies a uniform quantitative lower bound relative to zero on all
+   Hermitian matrices of rank ≤ 2 (vanishing `3 × 3` minors) — yielding pairwise Frobenius
+   stability on rank-one outer products — and remains strictly positive-definite and
+   phase-retrievable on an open Frobenius perturbation ball.
 2. `POVM10C4Challenge.exists_phase_retrievable_11_vectors_C4`: Vinzant's theorem (SampTA 2015),
-   existence of an 11-vector phase-retrievable frame in `ℂ⁴` with quantitative rank-≤2 stability
-   and an open perturbation ball of phase-retrievable 11-vector frames.
+   existence of an 11-vector phase-retrievable frame in `ℂ⁴` with a uniform quantitative lower
+   bound relative to zero on all Hermitian matrices of rank ≤ 2 (yielding pairwise Frobenius
+   stability on rank-one outer products) and an open perturbation ball of phase-retrievable
+   11-vector frames.
 -/
 
 set_option autoImplicit false
@@ -155,9 +159,17 @@ open POVM10C4.VinzantPhaseRetrievalC4
 open POVM10C4.GeneralPOVM10C4
 
 /-- **Ten Outcomes Suffice in `ℂ⁴`:** there exists a strictly positive-definite 10-outcome POVM
-on `ℂ⁴` that is generalized phase-retrievable, pure-state informationally complete, quantitatively
-bi-Lipschitz stable on all Hermitian matrices with vanishing `3 × 3` minors (rank ≤ 2), and
-stable on an explicit open Frobenius perturbation ball. -/
+`E` on `ℂ⁴` that is generalized phase-retrievable, pure-state informationally complete, satisfies
+a uniform lower bound relative to zero `c₀ * ‖Q‖_F ≤ ‖Φ_E(Q)‖₂` for all Hermitian matrices `Q`
+with vanishing `3 × 3` minors (rank ≤ 2) — yielding pairwise stability
+`c₀ * ‖x x* - y y*‖_F ≤ ‖Φ_E(x x*) - Φ_E(y y*)‖₂` on rank-one outer products in Frobenius distance
+— and preserves strict positive definiteness and phase retrievability on an open Frobenius
+perturbation ball of positive radius `r₀`.
+
+This compared challenge statement quantifies existentially over `E`, `c₀ > 0`, and `r₀ > 0`,
+leaving their numerical values unspecified in the type; the project's named construction
+`POVM10C4.GeneralPOVM10C4.povm10` and explicit verified constants `cPOVM10 = 1 / 36,000,000` and
+`rPOVM10 = 1 / 288,000,000` are proved in `POVM10C4.GeneralPOVM10C4.general_povm_10_C4_capstone`. -/
 theorem exists_strict_pure_state_IC_povm_10_C4 :
     ∃ E : Fin 10 → Mat4,
       IsStrictPOVM E ∧
@@ -172,9 +184,18 @@ theorem exists_strict_pure_state_IC_povm_10_C4 :
           (∀ r : Fin 10, IsPosDef4 (F r)) ∧ IsPOVMPhaseRetrievable F) := by
   sorry
 
-/-- **Vinzant's Theorem (SampTA 2015):** there exists an 11-vector frame in `ℂ⁴` that is
-phase-retrievable, quantitatively bi-Lipschitz stable on all Hermitian matrices of rank ≤ 2,
-and stable on an explicit open perturbation ball. -/
+/-- **Vinzant's Theorem (SampTA 2015):** there exists an 11-vector frame `Φ` in `ℂ⁴` that is
+phase-retrievable, satisfies a uniform lower bound relative to zero
+`c₀ * ‖Q‖_F ≤ ‖matMeas Φ Q‖₂` on all Hermitian matrices `Q` of rank ≤ 2 (yielding pairwise
+stability `c₀ * ‖x x* - y y*‖_F ≤ ‖phaseMeas Φ x - phaseMeas Φ y‖₂` on rank-one outer products in
+Frobenius distance), and remains phase-retrievable on an open perturbation ball of positive
+radius `r₀`.
+
+This compared challenge statement quantifies existentially over `Φ`, `c₀ > 0`, and `r₀ > 0`,
+leaving their numerical values unspecified in the type; the named construction
+`POVM10C4.VinzantPhaseRetrievalC4.vinzantVec` and explicit verified constants `cVinzant` and
+`rVinzant = cVinzant / 240` are proved in
+`POVM10C4.VinzantPhaseRetrievalC4.vinzant_phase_retrieval_C4_capstone`. -/
 theorem exists_phase_retrievable_11_vectors_C4 :
     ∃ Φ : Fin 11 → C4,
       IsPhaseRetrievable Φ ∧

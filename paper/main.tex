@@ -48,7 +48,7 @@ Our proof is completely constructive and elementary. We exhibit an explicit $6$-
   E_r = \frac{1}{10} I_4 + \frac{1}{150} A_r \quad (r = 0,\dots,8), \qquad
   E_9 = \frac{1}{10} I_4 - \frac{1}{150}\sum_{r=0}^8 A_r,
 \]
-with $\lambda_{\min}(E_r) > 1/50$ for all $r$. Every nonzero matrix $Q \in V$ is certified to have rank $\ge 3$ by an exact integer degree-$6$ Sum-of-Squares (SOS) identity $v(t)^\top G v(t) = 10^6\bigl(\sum_{r,c}|m_{r,c}(Q(t))|^2 - \|t\|_2^6\bigr)$ with $G = L L^\top + E$, where $E$ is symmetric and strictly diagonally dominant (minimum Gershgorin margin $1{,}356{,}096$). From this certificate we deduce explicit bi-Lipschitz stability on all Hermitian matrices of rank $\le 2$, an explicit open Frobenius perturbation ball of radius $r_0 = 1/(2.88 \times 10^8)$ preserving strict positive definiteness and phase retrievability, and a full machine-checked proof in Lean~4 (standard axioms only, zero \texttt{sorry}, zero \texttt{native\_decide}) accompanied by a $0.7\,\mathrm{s}$ zero-dependency exact-integer Python verifier.
+with $\lambda_{\min}(E_r) > 1/50$ for all $r$. Every nonzero matrix $Q \in V$ is certified to have rank $\ge 3$ by an exact integer degree-$6$ Sum-of-Squares (SOS) identity $v(t)^\top G v(t) = 10^6\bigl(\sum_{r,c}|m_{r,c}(Q(t))|^2 - \|t\|_2^6\bigr)$ with $G = L L^\top + E$, where $E$ is symmetric and strictly diagonally dominant (minimum Gershgorin margin $1{,}356{,}096$). From this certificate we deduce a uniform quantitative lower bound relative to zero $c_0 \|Q\|_{\F} \le \|\Phi_{\mathcal{E}^\star}(Q)\|_2$ ($c_0 = 1/36{,}000{,}000$) on all Hermitian matrices $Q$ of rank $\le 2$—yielding pairwise Frobenius stability $c_0 \|x x^* - y y^*\|_{\F} \le \|\Phi_{\mathcal{E}^\star}(x x^*) - \Phi_{\mathcal{E}^\star}(y y^*)\|_2$ on rank-one outer products—an explicit open Frobenius perturbation ball of radius $r_0 = 1/(2.88 \times 10^8)$ preserving strict positive definiteness and phase retrievability, and a full machine-checked proof in Lean~4 (standard axioms only, zero \texttt{sorry}, zero \texttt{native\_decide}) accompanied by a $0.7\,\mathrm{s}$ zero-dependency exact-integer Python verifier for the algebraic construction and SOS certificate.
 \end{abstract}
 
 \section{Introduction}
@@ -122,12 +122,16 @@ Then:
     \;\ge\; \frac{1}{64{,}000}\,\|Q(t)\|_{\F}^6,
   \end{equation}
   where $m_{r,c}(Q)$ denotes the $(r,c)$ $3\times 3$ minor of $Q$. In particular, every nonzero $Q \in V$ has $\rank(Q) \ge 3$.
-  \item \textbf{Quantitative bi-Lipschitz stability:} With $c_0 := 1/36{,}000{,}000$, every Hermitian matrix $Q \in \Herm(\C^4)$ of rank $\le 2$ satisfies
+  \item \textbf{Uniform rank-$\le 2$ lower bound relative to zero and pairwise rank-one stability:} With $c_0 := 1/36{,}000{,}000$, every Hermitian matrix $Q \in \Herm(\C^4)$ of rank $\le 2$ satisfies the uniform lower bound relative to zero
   \begin{equation}\label{eq:stab}
     c_0 \,\|Q\|_{\F} \;\le\; \bigl\|\Phi_{\mathcal{E}^\star}(Q)\bigr\|_2
     := \Biggl(\sum_{r=0}^9 \bigl(\Tr(E_r Q)\bigr)^2\Biggr)^{\!1/2}.
   \end{equation}
-  In particular, for all $x, y \in \C^4$, $c_0 \|x x^* - y y^*\|_{\F} \le \|(x^* E_r x - y^* E_r y)_{r=0}^9\|_2$.
+  Applying \eqref{eq:stab} to $Q = x x^* - y y^*$ (which is Hermitian of rank $\le 2$) yields pairwise stability on all rank-one outer products in Frobenius distance: for all $x, y \in \C^4$,
+  \[
+    c_0 \,\|x x^* - y y^*\|_{\F} \;\le\; \bigl\|\bigl(x^* E_r x - y^* E_r y\bigr)_{r=0}^9\bigr\|_2.
+  \]
+  (Note that $\Phi_{\mathcal{E}^\star}$ has a nonzero $6$-dimensional kernel $V$, and any nonzero $Q \in V$ decomposes spectrally as $Q = Q_+ - Q_-$ with $Q_+, Q_-$ Hermitian of rank $\le 2$ having identical measurements; thus \eqref{eq:stab} is a uniform lower bound relative to zero on rank-$\le 2$ Hermitian matrices rather than a pairwise lower bound between arbitrary pairs of rank-$\le 2$ Hermitian matrices.)
   \item \textbf{Phase retrievability and pure-state IC:} $\mathcal{E}^\star$ is phase-retrievable on $\C^4$ and pure-state informationally complete. Together with \eqref{eq:hmw-lb}, this proves
   \[
     m_{\mathrm{gen}}(4) = 10 \;<\; 11 = m_{\mathrm{rank1}}(4).
@@ -289,7 +293,7 @@ By Grinko \cite{Grinko2026}, every $6$-dimensional real subspace $V \subset \Her
 \]
 quantifying how strongly $V$ avoids the common-isotropic-vector locus.
 
-\subsection{Bi-Lipschitz stability and open perturbation ball}
+\subsection{Uniform rank-$\le 2$ lower bound, pairwise rank-one stability, and open perturbation ball}
 
 To deduce \eqref{eq:stab}, let $Q \in \Herm(\C^4)$ satisfy $\rank(Q) \le 2$ (so $P(Q) = 0$), and write $Q = Q_{\mathrm{ker}} + Q_\perp$ via Lemma~\ref{lem:decomp}, with $\|Q_\perp\|_{\F} \le 107 \|\Phi_{\mathcal{E}^\star}(Q)\|_2$.
 \begin{itemize}
@@ -332,14 +336,15 @@ Lean~4 module & \texttt{VinzantPhaseRetrievalC4.lean} & \texttt{GeneralPOVM10C4.
 \end{tabular}
 \end{table}
 
-Remarkably, despite having one fewer outcome and a higher-dimensional kernel ($\dim V = 6$ vs.\ $5$), $\mathcal{E}^\star$ exhibits a $75\times$ larger normalized third singular value on its kernel and a stronger empirical bi-Lipschitz secant constant than Vinzant's $11$-vector construction.
+Remarkably, despite having one fewer outcome and a higher-dimensional kernel ($\dim V = 6$ vs.\ $5$), $\mathcal{E}^\star$ exhibits a $75\times$ larger normalized third singular value on its kernel and a stronger empirical rank-one secant stability constant $\min_{x,y}\|\Phi(xx^*-yy^*)\|_2 / \|xx^*-yy^*\|_{\F}$ than Vinzant's $11$-vector construction.
 
 \section{Machine Verification and Reproducibility}
 
-All claims of Theorem~\ref{thm:main} are independently verified at two layers:
+The constructive claims of this work are verified across two complementary layers with distinct scopes, while the matching lower bounds come from cited literature:
 \begin{enumerate}
-  \item \textbf{Lean~4 formal proof:} \texttt{POVM10C4/GeneralPOVM10C4Cert.lean} ($7{,}943$ lines, SHA-256 \texttt{aacbdcc1005da4b2428c92a7490200e450fe5b889f9bc8a219806144a86219be}) and \texttt{POVM10C4/GeneralPOVM10C4.lean} ($2{,}706$ lines, SHA-256 \texttt{e49e94ba9d0a9067f2aaba673754010cff90eb32cb634de5cc94d14065ba1695}; also archived as a single file in \texttt{atlas-lean} PR~\#931), with capstone theorem \texttt{general\_povm\_10\_C4\_capstone}. Running \texttt{\#print axioms} confirms dependence exclusively on \texttt{[propext, Classical.choice, Quot.sound]}—zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}. The companion rank-one formalization \texttt{POVM10C4/VinzantPhaseRetrievalC4.lean} ($3{,}671$ lines, SHA-256 \texttt{0d142c171599c4caf9d6544831774f78adad555a63aaf9af1d8706775041bcb1}) likewise depends only on the three standard axioms.
-  \item \textbf{Standalone zero-dependency exact-integer verifier:} The companion script \texttt{verify\_povm10\_c4.py} and $27\,\mathrm{KB}$ certificate file \texttt{povm10\_c4\_cert.json} use exclusively Python's standard library (\texttt{int} and \texttt{fractions.Fraction}, zero floating-point operations) to recompute all $16$ symbolic $3\times 3$ minors from $H_0,\dots,H_5$, check orthogonality, Gram determinants, Sylvester minors of $150 E_r - 3 I_4$, diagonal dominance of $E$, and all $462$ degree-$6$ monomial coefficients of \eqref{eq:sos-id} in $0.71\,\mathrm{s}$ on a standard CPU.
+  \item \textbf{Lean~4 formal proof (full constructive theorem, stability bound, and open perturbation ball):} \texttt{POVM10C4/GeneralPOVM10C4Cert.lean} ($7{,}943$ lines, SHA-256 \texttt{e255a16861e8a89605c610d3e4f29a2d56987022b3bdd138a3a75ed377dc944a}) and \texttt{POVM10C4/GeneralPOVM10C4.lean} ($2{,}706$ lines, SHA-256 \texttt{c44ee2d655a4691045ce5fdc88a33069ace608232a5dda36ef8400946de2a0a1}), with capstone theorem \texttt{general\_povm\_10\_C4\_capstone}, formally establish every constructive part of Theorem~\ref{thm:main}: strict positive definiteness and POVM completeness of $\mathcal{E}^\star$ ($m_{\mathrm{gen}}(4) \le 10$), the exact orthogonal decomposition and degree-$6$ SOS minor lower bound \eqref{eq:minor-lb}, the quantitative uniform lower bound relative to zero \eqref{eq:stab} on rank-$\le 2$ Hermitian matrices ($c_0 = 1/36{,}000{,}000$) and resulting pairwise Frobenius stability on rank-one outer products, generalized phase retrievability and pure-state IC, and the explicit open perturbation ball of radius $r_0 = 1/288{,}000{,}000$. Running \texttt{\#print axioms} confirms dependence exclusively on \texttt{[propext, Classical.choice, Quot.sound]}—zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}. The companion rank-one formalization \texttt{POVM10C4/VinzantPhaseRetrievalC4.lean} ($3{,}671$ lines, SHA-256 \texttt{e3e7bee72e3ce2d84a00c75e8faed90638a954513ea86673f34a189fd7118b74}) likewise establishes Vinzant's $11$-vector construction ($m_{\mathrm{rank1}}(4) \le 11$), its uniform rank-$\le 2$ lower bound relative to zero, and its open perturbation ball using only the three standard axioms. (The compared statements in \texttt{Palomar/Challenge.lean} quantify existentially over $c_0 > 0$ and $r_0 > 0$, while the explicit named constructions and numerical constants are proved in the library modules above.)
+  \item \textbf{Standalone zero-dependency exact-integer verifier (construction and SOS certificate only):} The companion script \texttt{verify\_povm10\_c4.py} and $27\,\mathrm{KB}$ certificate file \texttt{povm10\_c4\_cert.json} use exclusively Python's standard library (\texttt{int} and \texttt{fractions.Fraction}, zero floating-point operations) to independently check the algebraic construction and exact certificate in $0.71\,\mathrm{s}$ on a standard CPU: recomputing all $16$ symbolic $3\times 3$ minors from $H_0,\dots,H_5$, checking orthogonality, Gram determinants, Sylvester minors of $150 E_r - 3 I_4$, strict diagonal dominance of $E$, and all $462$ degree-$6$ monomial coefficients of \eqref{eq:sos-id}. The Python script does not verify the analytic stability constant $c_0$ or perturbation radius $r_0$; those deductions are established in the Lean~4 proof above.
+  \item \textbf{Cited external lower bounds (not verified by Lean or Python):} The exact minima $m_{\mathrm{gen}}(4) = 10$ and $m_{\mathrm{rank1}}(4) = 11$ and the strict separation $m_{\mathrm{gen}}(4) < m_{\mathrm{rank1}}(4)$ combine our machine-checked upper bounds ($m_{\mathrm{gen}}(4) \le 10$ and $m_{\mathrm{rank1}}(4) \le 11$) with the external literature lower bounds $m_{\mathrm{gen}}(4) \ge 10$ \cite{HMW2013} and $m_{\mathrm{rank1}}(4) \ge 11$ \cite{HuangKim2026,Grinko2026} cited in Section~1.
 \end{enumerate}
 
 \begin{thebibliography}{9}

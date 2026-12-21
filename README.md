@@ -17,11 +17,13 @@ establishing the strict separation between general and rank-one pure-state quant
 theorem POVM10C4.GeneralPOVM10C4.general_povm_10_C4_capstone :
     -- (1) Strict POVM: sum_{r=0}^9 E_r = I_4 and x* E_r x >= (1/50) ||x||^2
     -- (2) Exact 6-dim rank->=3 kernel V = span{H_0..H_5} with P(Q) >= (1/64000) ||Q||_F^6
-    -- (3) Quantitative bi-Lipschitz stability: cPOVM10 ||Q||_F <= ||Phi_E(Q)||_2
-    --     (cPOVM10 = 1 / 36,000,000) for all Hermitian rank-<=2 matrices Q
+    -- (3) Uniform lower bound relative to zero on all Hermitian rank-<=2 matrices Q:
+    --     cPOVM10 ||Q||_F <= ||Phi_E(Q)||_2 (cPOVM10 = 1 / 36,000,000),
+    --     yielding pairwise Frobenius stability on rank-one outer products x x* - y y*
     -- (4) Phase retrievability and pure-state informational completeness on C^4
     -- (5) Open Frobenius perturbation ball of radius rPOVM10 = 1 / 288,000,000
-    --     preserving strict positive definiteness, stability, and phase retrievability
+    --     preserving strict positive definiteness, rank-<=2 stability relative to zero,
+    --     and phase retrievability
 
 -- Comparison benchmark: Vinzant's minimal 11-vector rank-one frame (SampTA 2015)
 theorem POVM10C4.VinzantPhaseRetrievalC4.vinzant_phase_retrieval_C4_capstone : ...
@@ -42,7 +44,11 @@ theorem POVM10C4.VinzantPhaseRetrievalC4.vinzant_phase_retrieval_C4_capstone : .
 ### Honest scope
 
 - **Pure-among-pure (UDP / PSI-complete), not pure-among-all (UDA / strictly complete):** This POVM uniquely distinguishes every pure state from every other *pure* state. It does not distinguish pure states from all mixed states ($\det(Q)$ attains both positive and negative signs on $V \setminus \{0\}$).
-- **Machine-checked vs. cited bounds:** Lean 4 machine-checks the constructive upper bound $m_{\mathrm{gen}}(4) \le 10$ (and Vinzant's $m_{\mathrm{rank1}}(4) \le 11$), strict positive definiteness, the exact integer degree-6 SOS certificate, stability, and the open perturbation ball. The external lower bounds $m_{\mathrm{gen}}(4) \ge 10$ (Heinosaari–Mazzarella–Wolf 2013) and $m_{\mathrm{rank1}}(4) \ge 11$ (Huang–Kim 2026; Grinko 2026) are cited from the literature.
+- **Rank-$\le 2$ bound vs.\ pairwise stability:** The linear map $\Phi_{\mathcal{E}^\star}$ has a nonzero $6$-dimensional kernel $V$ (whose elements split spectrally as differences of two rank-$\le 2$ Hermitian matrices). Thus $c_0 \|Q\|_{\mathrm{F}} \le \|\Phi_{\mathcal{E}^\star}(Q)\|_2$ is a **uniform lower bound relative to zero** on all Hermitian matrices of rank $\le 2$, which implies **pairwise stability on rank-one outer products** $c_0 \|x x^* - y y^*\|_{\mathrm{F}} \le \|\Phi_{\mathcal{E}^\star}(x x^*) - \Phi_{\mathcal{E}^\star}(y y^*)\|_2$ in Frobenius distance.
+- **Verification layers and cited bounds:**
+  - *Lean 4 (`POVM10C4/`):* machine-checks the constructive upper bounds $m_{\mathrm{gen}}(4) \le 10$ and $m_{\mathrm{rank1}}(4) \le 11$, strict positive definiteness, the exact degree-6 SOS certificate, the quantitative rank-$\le 2$ lower bound $c_0$, phase retrievability / pure-state IC, and the explicit open perturbation balls ($r_0$). (The two compared statements in `Palomar/Challenge.lean` quantify existentially over $c_0 > 0$ and $r_0 > 0$, while the explicit named constructions and numerical constants are proved in `POVM10C4.GeneralPOVM10C4` and `POVM10C4.VinzantPhaseRetrievalC4`.)
+  - *Python (`paper/verify_povm10_c4.py`):* independently checks the algebraic construction and exact integer SOS certificate (orthogonality, Gram determinants, Sylvester minors, diagonal dominance, and all 462 degree-6 monomial coefficients), not the analytic stability constant $c_0$ or perturbation radius $r_0$.
+  - *Cited literature (not formalized):* the external lower bounds $m_{\mathrm{gen}}(4) \ge 10$ (Heinosaari–Mazzarella–Wolf 2013) and $m_{\mathrm{rank1}}(4) \ge 11$ (Huang–Kim 2026; Grinko 2026) combine with the Lean upper bounds to give $m_{\mathrm{gen}}(4) = 10 < 11 = m_{\mathrm{rank1}}(4)$.
 
 ## Quick Verification
 

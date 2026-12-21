@@ -4,14 +4,21 @@ project:
   name: Pure-State Informationally Complete 10-Outcome General POVM and 11-Vector Phase Retrieval in C^4
   description: 'Standalone Lean 4 / Mathlib formalization proving the existence of an explicit strictly
     positive-definite 10-outcome general POVM on C^4 that is generalized phase-retrievable, pure-state
-    informationally complete (UDP / PSI-complete), quantitatively bi-Lipschitz stable on all Hermitian
-    matrices of rank <= 2 (c_0 = 1 / 36,000,000), and stable on an explicit open Frobenius perturbation
-    ball (r_0 = 1 / 288,000,000), via a kernel-checked exact integer degree-6 Sum-of-Squares certificate
-    (zero native_decide, default heartbeats). Combined with the cited lower bounds m_gen(4) >= 10
-    (Heinosaari-Mazzarella-Wolf 2013) and m_rank1(4) >= 11 (Huang-Kim 2026; Grinko 2026), this proves
+    informationally complete (UDP / PSI-complete), satisfies a uniform quantitative lower bound relative
+    to zero on all Hermitian matrices of rank <= 2 (c_0 = 1 / 36,000,000 in the project''s named
+    construction, yielding pairwise Frobenius stability c_0 ||x x* - y y*||_F <= ||Phi_E(x x*) - Phi_E(y y*)||_2
+    on rank-one outer products), and remains strictly positive-definite and phase-retrievable on an open
+    Frobenius perturbation ball (r_0 = 1 / 288,000,000 in the project''s named construction), via a
+    kernel-checked exact integer degree-6 Sum-of-Squares certificate (zero native_decide, default
+    heartbeats). Combined with the cited external lower bounds m_gen(4) >= 10 (Heinosaari-Mazzarella-Wolf
+    2013) and m_rank1(4) >= 11 (Huang-Kim 2026; Grinko 2026), which are not formalized here, this gives
     m_gen(4) = 10 < 11 = m_rank1(4). Also includes a complete kernel-checked formalization of Vinzant''s
-    minimal 11-vector phase-retrievable frame in C^4 (SampTA 2015) with quantitative stability and open
-    perturbation ball.'
+    minimal 11-vector phase-retrievable frame in C^4 (SampTA 2015) with a uniform rank-<=2 lower bound
+    relative to zero (yielding pairwise Frobenius stability on rank-one outer products) and an open
+    perturbation ball. The two compared challenge theorems in Palomar/Challenge.lean quantify existentially
+    over the POVM/frame, stability constant c_0 > 0, and perturbation radius r_0 > 0; the explicit named
+    constructions and numerical constants are proved in POVM10C4.GeneralPOVM10C4 and
+    POVM10C4.VinzantPhaseRetrievalC4.'
   authors:
   - Skyler Niedzielski
   license: Apache-2.0
