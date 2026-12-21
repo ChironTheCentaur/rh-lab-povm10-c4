@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this package, please cite it as below."
+title: "Ten Outcomes Suffice: Explicit Pure-State Informationally Complete 10-Outcome POVM and 11-Vector Phase Retrieval in C^4 (Lean 4)"
+type: software
+authors:
+  - given-names: "Skyler"
+    family-names: "Niedzielski"
+    alias: "ChironTheCentaur"
+license: Apache-2.0
+version: "0.1.3"
+date-released: "2026-12-21"
+repository-code: "https://github.com/ChironTheCentaur/rh-lab-povm10-c4"
+keywords:
+  - Lean 4
+  - Mathlib
+  - POVM
+  - quantum state tomography
+  - phase retrieval
+  - sum-of-squares certificate
+  - formal verification
+abstract: >-
+  Standalone Lean 4 / Mathlib formalization proving the existence of an explicit strictly
+  positive-definite 10-outcome pure-state informationally complete general POVM in C^4 with
+  quantitative rank-<=2 stability and an open Frobenius perturbation ball via a kernel-checked
+  exact integer degree-6 Sum-of-Squares certificate (zero sorry, zero native_decide, standard
+  axioms only), together with a complete formalization of Vinzant's 11-vector frame in C^4.
+  Developed with AI assistance under the author's direction.

@@ -1,0 +1,29 @@
+{
+ "title": "Ten Outcomes Suffice: Explicit Pure-State Informationally Complete 10-Outcome POVM and 11-Vector Phase Retrieval in C^4 (Lean 4)",
+ "upload_type": "software",
+ "version": "0.1.3",
+ "publication_date": "2026-12-21",
+ "license": "Apache-2.0",
+ "creators": [
+  {
+   "name": "Niedzielski, Skyler"
+  }
+ ],
+ "description": "Standalone Lean 4 / Mathlib formalization proving the existence of an explicit strictly positive-definite 10-outcome general POVM on C^4 that is generalized phase-retrievable, pure-state informationally complete (UDP / PSI-complete), quantitatively bi-Lipschitz stable on all Hermitian matrices of rank <= 2 (c_0 = 1 / 36,000,000), and stable on an explicit open Frobenius perturbation ball (r_0 = 1 / 288,000,000), via a kernel-checked exact integer degree-6 Sum-of-Squares certificate (zero sorry, zero native_decide, strictly standard axioms propext, Classical.choice, Quot.sound). Combined with the cited lower bounds m_gen(4) >= 10 (Heinosaari-Mazzarella-Wolf 2013) and m_rank1(4) >= 11 (Huang-Kim 2026; Grinko 2026), this proves m_gen(4) = 10 < 11 = m_rank1(4). Also includes a kernel-checked formalization of Vinzant's minimal 11-vector phase-retrievable frame in C^4 (SampTA 2015) and an independent exact-integer Python verifier. Developed with AI assistance under the author's direction.",
+ "keywords": [
+  "Lean 4",
+  "Mathlib",
+  "POVM",
+  "quantum state tomography",
+  "phase retrieval",
+  "sum-of-squares certificate",
+  "formal verification"
+ ],
+ "related_identifiers": [
+  {
+   "relation": "isSupplementTo",
+   "identifier": "https://github.com/ChironTheCentaur/rh-lab-povm10-c4",
+   "scheme": "url"
+  }
+ ]
+}
