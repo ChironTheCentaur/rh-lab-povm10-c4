@@ -2,7 +2,7 @@
 
 Author: Skyler Niedzielski ([@ChironTheCentaur](https://github.com/ChironTheCentaur)). Standalone Mathlib-only package, 2026-12-21.
 
-> **AI disclosure.** The Lean proofs, exact integer SOS certificates, manuscript, and verification scripts in this package were developed with AI assistance under the author's direction. The results are asserted only because the Lean 4 kernel checks every proof from scratch (`#print axioms` shows strictly Lean's three standard axioms: `propext`, `Classical.choice`, `Quot.sound` — zero `sorry`, zero `native_decide`, zero custom axioms) and the standalone exact-integer verifier checks the certificate independently in 0.7 seconds with zero floating point.
+> **AI disclosure.** The Lean proofs, exact integer SOS certificates, manuscript, and verification scripts in this package were developed with AI assistance under the author's direction. Every proof in `Palomar/Solution.lean` and `POVM10C4/*` is checked from scratch by the Lean 4 kernel (`#print axioms` shows strictly Lean's three standard axioms: `propext`, `Classical.choice`, `Quot.sound` — zero `sorry` in proof-bearing files, zero `native_decide`, zero custom axioms; `Palomar/Challenge.lean` is the statement file with two deliberate `sorry` placeholders), and the standalone exact-integer script `paper/verify_povm10_c4.py` independently checks the algebraic construction and SOS certificate for the 10-outcome POVM in 0.7 seconds with zero floating point.
 
 ## The theorems
 

@@ -56,9 +56,12 @@ completeness:
   scope: complete
   note: Machine-checks the constructive upper bounds m_gen(4) <= 10 (general strictly positive-definite
     POVM) and m_rank1(4) <= 11 (Vinzant rank-1 frame), quantitative rank-<=2 stability, and open
-    perturbation balls. External lower bounds m_gen(4) >= 10 (Heinosaari-Mazzarella-Wolf 2013) and
-    m_rank1(4) >= 11 (Huang-Kim 2026; Grinko 2026) are cited in paper/main.tex and not formalized here.
-    The POVM is pure-among-pure (UDP / PSI-complete), not pure-among-all (UDA / strictly complete).
+    perturbation balls with zero sorry across all proof-bearing modules (Palomar/Solution.lean and
+    POVM10C4/*). Palomar/Challenge.lean is the statement file containing two deliberate sorry
+    placeholders checked against Palomar/Solution.lean. External lower bounds m_gen(4) >= 10
+    (Heinosaari-Mazzarella-Wolf 2013) and m_rank1(4) >= 11 (Huang-Kim 2026; Grinko 2026) are cited
+    in paper/main.tex and not formalized here. The POVM is pure-among-pure (UDP / PSI-complete), not
+    pure-among-all (UDA / strictly complete).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -81,9 +84,13 @@ automation:
       matrix G = L L^T + E (E strictly diagonally dominant), constructed the orthogonal complement
       POVM E*, and verified all proofs in Lean 4.36.0 under default heartbeat limits.
   spend_usd: subscription-based
-  notes: Directed and maintained by Skyler Niedzielski using AI coding agents. All theorems are
-    verified directly by the Lean 4 kernel and cross-checked by the standalone zero-dependency
-    exact-integer verifier paper/verify_povm10_c4.py.
+  notes: Directed and maintained by Skyler Niedzielski using AI coding agents. Lean 4's kernel
+    verifies all theorem proofs under strictly standard axioms—including the quantitative
+    rank-<=2 stability bounds, open-ball perturbation results, and Vinzant's 11-vector frame.
+    The standalone zero-dependency exact-integer script paper/verify_povm10_c4.py independently
+    checks the algebraic construction and exact integer degree-6 sum-of-squares certificate for
+    the 10-outcome POVM (6/6 checks), not the analytic stability/perturbation results or the
+    11-vector frame.
 fidelity:
   divergences: None between Palomar.Challenge and Palomar.Solution; all definitions are elementary
     Mathlib-only matrix and inner-product predicates over Fin 4 -> Complex.
@@ -91,9 +98,12 @@ review:
   status: self-assessed
   reviewers:
   - Skyler Niedzielski
-  notes: Compiled cleanly from scratch under Lean 4.36.0 (Mathlib v4.36.0) with zero warnings,
-    verified by AxiomAudit.lean (31 declarations strictly within {propext, Classical.choice, Quot.sound}),
-    and independently cross-checked by paper/verify_povm10_c4.py (6/6 exact-integer checks).
+  notes: Compiled cleanly from scratch under Lean 4.36.0 (Mathlib v4.36.0) with zero warnings and
+    zero sorry in all proof-bearing modules, verified by AxiomAudit.lean (31 declarations strictly
+    within {propext, Classical.choice, Quot.sound}). Lean's kernel checks all theorem proofs
+    (including stability, perturbation, and the 11-vector frame), while paper/verify_povm10_c4.py
+    independently checks the algebraic construction and exact SOS certificate for the 10-outcome
+    POVM (6/6 checks).
 alignment:
   namespace: POVM10C4Challenge
   statements:
